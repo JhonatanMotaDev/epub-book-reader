@@ -1,0 +1,364 @@
+import { useEffect, useRef, useState } from 'react';
+import ePub, { type Book as EpubBook, type Rendition, type Contents } from 'epubjs';
+import type { Annotation, FontFamily, ThemeMode, TocChapter } from '../../types';
+
+export interface SelectionPayload {
+  cfiRange: string;
+  text: string;
+  rect: { top: number; left: number; width: number; height: number };
+}
+
+interface EpubCanvasProps {
+  bookId: string;
+  file: Blob;
+  initialCfi?: string;
+  fontFamily: FontFamily;
+  fontSize: number;
+  theme: ThemeMode;
+  annotations: Annotation[];
+  onRelocated: (payload: { cfi: string; percentage: number; chapterTitle?: string }) => void;
+  onTocLoaded: (toc: TocChapter[]) => void;
+  onSelected: (payload: SelectionPayload | null) => void;
+  onReady?: (controls: {
+    next: () => void;
+    prev: () => void;
+    goTo: (target: string) => void;
+  }) => void;
+  onError?: (message: string) => void;
+}
+
+const THEME_STYLES: Record<ThemeMode, { bg: string; color: string }> = {
+  light: { bg: '#F8FAFD', color: '#182536' },
+  sepia: { bg: '#F6F1E7', color: '#2C241B' },
+  dark: { bg: '#09090B', color: '#FAFAFA' },
+};
+
+const HIGHLIGHT_CSS_COLORS: Record<string, string> = {
+  highlight: 'rgba(223, 236, 250, 0.75)',
+  'accent-soft': 'rgba(220, 234, 255, 0.85)',
+  'soft-blue': 'rgba(237, 244, 255, 0.9)',
+};
+
+export function EpubCanvas({
+  bookId,
+  file,
+  initialCfi,
+  fontFamily,
+  fontSize,
+  theme,
+  annotations,
+  onRelocated,
+  onTocLoaded,
+  onSelected,
+  onReady,
+  onError,
+}: EpubCanvasProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const bookRef = useRef<EpubBook | null>(null);
+  const renditionRef = useRef<Rendition | null>(null);
+  const currentCfiRef = useRef<string | undefined>(initialCfi);
+  const isReadyRef = useRef(false);
+  const [slideOffset, setSlideOffset] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  const callbacksRef = useRef({ onRelocated, onTocLoaded, onSelected, onReady, onError });
+  callbacksRef.current = { onRelocated, onTocLoaded, onSelected, onReady, onError };
+  const fileRef = useRef(file);
+  fileRef.current = file;
+
+  // Initialize EPUB.js book & rendition
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    let destroyed = false;
+    let book: EpubBook | null = null;
+
+    async function init() {
+      try {
+        const buffer = await fileRef.current.arrayBuffer();
+        if (destroyed) return;
+
+        book = ePub(buffer);
+        bookRef.current = book;
+
+        const rendition = book.renderTo(el!, {
+          width: '100%',
+          height: '100%',
+          flow: 'paginated',
+          spread: 'none',
+          manager: 'default',
+          allowScriptedContent: true,
+        });
+        renditionRef.current = rendition;
+
+        // Register themes
+        (Object.keys(THEME_STYLES) as ThemeMode[]).forEach((t) => {
+          rendition.themes.register(t, {
+            body: {
+              background: `${THEME_STYLES[t].bg} !important`,
+              color: `${THEME_STYLES[t].color} !important`,
+              'line-height': '1.55 !important',
+              margin: '0 !important',
+              padding: '0 !important',
+            },
+            '*, p, div, span, li, blockquote, h1, h2, h3, h4, h5, h6, a': {
+              color: `${THEME_STYLES[t].color} !important`,
+            },
+            img: {
+              'max-width': '100% !important',
+              height: 'auto !important',
+            },
+          });
+        });
+
+        const triggerNext = () => {
+          setIsTransitioning(true);
+          setSlideOffset(-18);
+          rendition.next().finally(() => {
+            setTimeout(() => {
+              setSlideOffset(0);
+              setIsTransitioning(false);
+            }, 140);
+          });
+        };
+
+        const triggerPrev = () => {
+          setIsTransitioning(true);
+          setSlideOffset(18);
+          rendition.prev().finally(() => {
+            setTimeout(() => {
+              setSlideOffset(0);
+              setIsTransitioning(false);
+            }, 140);
+          });
+        };
+
+        // Hook into iframe content for swipe gestures & keyboard
+        rendition.hooks.content.register((contents: Contents) => {
+          const doc = contents.document;
+          let startX = 0;
+          let startY = 0;
+          let tracking = false;
+
+          doc.addEventListener(
+            'touchstart',
+            (e: TouchEvent) => {
+              if (e.touches.length !== 1) return;
+              startX = e.touches[0].clientX;
+              startY = e.touches[0].clientY;
+              tracking = true;
+            },
+            { passive: true }
+          );
+
+          doc.addEventListener(
+            'touchend',
+            (e: TouchEvent) => {
+              if (!tracking || e.changedTouches.length !== 1) return;
+              tracking = false;
+
+              // Do not turn page if user is selecting text
+              const sel = doc.getSelection();
+              if (sel && sel.toString().trim().length > 0) return;
+
+              const dx = e.changedTouches[0].clientX - startX;
+              const dy = e.changedTouches[0].clientY - startY;
+
+              if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 36) {
+                if (dx < 0) {
+                  triggerNext();
+                } else {
+                  triggerPrev();
+                }
+              }
+            },
+            { passive: true }
+          );
+
+          doc.addEventListener('keydown', (e: KeyboardEvent) => {
+            if (e.key === 'ArrowRight') triggerNext();
+            if (e.key === 'ArrowLeft') triggerPrev();
+          });
+
+          doc.addEventListener('selectionchange', () => {
+            const sel = doc.getSelection();
+            if (!sel || sel.isCollapsed || !sel.toString().trim()) {
+              callbacksRef.current.onSelected(null);
+            }
+          });
+        });
+
+        rendition.on('selected', (cfiRange: string, contents: Contents) => {
+          const sel = contents.window.getSelection();
+          const text = sel?.toString().trim() ?? '';
+          if (!text) {
+            callbacksRef.current.onSelected(null);
+            return;
+          }
+          const range = sel?.getRangeAt(0);
+          const rect = range?.getBoundingClientRect();
+          const iframeRect = el?.querySelector('iframe')?.getBoundingClientRect();
+          if (rect && iframeRect) {
+            callbacksRef.current.onSelected({
+              cfiRange,
+              text,
+              rect: {
+                top: iframeRect.top + rect.top,
+                left: iframeRect.left + rect.left,
+                width: rect.width,
+                height: rect.height,
+              },
+            });
+          }
+        });
+
+        rendition.on('relocated', (location: { start: { cfi: string; href: string } }) => {
+          const cfi = location?.start?.cfi;
+          if (!cfi) return;
+          currentCfiRef.current = cfi;
+
+          let percentage = 0;
+          try {
+            if (book?.locations && book.locations.length() > 0) {
+              percentage = Math.round(book.locations.percentageFromCfi(cfi) * 100);
+            }
+          } catch {
+            percentage = 0;
+          }
+
+          callbacksRef.current.onRelocated({
+            cfi,
+            percentage,
+          });
+        });
+
+        await book.ready;
+        if (destroyed) return;
+
+        // Generate locations for accurate percentage
+        book.locations.generate(1024).catch(() => {});
+
+        const nav = await book.loaded.navigation;
+        if (!destroyed && nav?.toc) {
+          callbacksRef.current.onTocLoaded(
+            nav.toc.map((item) => ({
+              id: item.id,
+              href: item.href,
+              label: item.label.trim(),
+            }))
+          );
+        }
+
+        await rendition.display(initialCfi || undefined);
+        if (destroyed) return;
+        isReadyRef.current = true;
+
+        callbacksRef.current.onReady?.({
+          next: triggerNext,
+          prev: triggerPrev,
+          goTo: (target: string) => rendition.display(target),
+        });
+      } catch (err) {
+        console.error('Failed to render EPUB:', err);
+        callbacksRef.current.onError?.('Unable to render this EPUB book.');
+      }
+    }
+
+    init();
+
+    return () => {
+      destroyed = true;
+      isReadyRef.current = false;
+      renditionRef.current?.destroy();
+      bookRef.current?.destroy();
+      renditionRef.current = null;
+      bookRef.current = null;
+    };
+  }, [bookId]);
+
+  // Apply typography & theme changes without resetting book
+  useEffect(() => {
+    const rendition = renditionRef.current;
+    if (!rendition) return;
+
+    const fontStack =
+      fontFamily === 'lora'
+        ? "'Lora', Georgia, serif"
+        : "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+
+    rendition.themes.select(theme);
+    rendition.themes.override('color', THEME_STYLES[theme].color);
+    rendition.themes.override('background', THEME_STYLES[theme].bg);
+    rendition.themes.font(fontStack);
+    rendition.themes.fontSize(`${fontSize}px`);
+
+    try {
+      const contentsList = rendition.getContents() as unknown as Contents[];
+      contentsList?.forEach((c) => {
+        c.addStylesheetRules({
+          '*': { color: `${THEME_STYLES[theme].color} !important` },
+          body: { background: `${THEME_STYLES[theme].bg} !important` },
+        });
+      });
+    } catch {
+      // Ignore if contents not yet ready
+    }
+
+    if (isReadyRef.current && currentCfiRef.current) {
+      rendition.display(currentCfiRef.current).catch(() => {});
+    }
+  }, [fontFamily, fontSize, theme]);
+
+  // Sync annotations/highlights
+  useEffect(() => {
+    const rendition = renditionRef.current;
+    if (!rendition) return;
+
+    annotations.forEach((ann) => {
+      try {
+        rendition.annotations.remove(ann.locator, 'highlight');
+        rendition.annotations.highlight(
+          ann.locator,
+          {},
+          undefined,
+          'margin-highlight',
+          {
+            fill: HIGHLIGHT_CSS_COLORS[ann.color] ?? HIGHLIGHT_CSS_COLORS.highlight,
+            'fill-opacity': '0.6',
+          }
+        );
+      } catch {
+        // Ignore invalid CFI on current spine
+      }
+    });
+  }, [annotations]);
+
+  // Desktop keyboard navigation on outer window
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        document.activeElement?.tagName === 'TEXTAREA' ||
+        document.activeElement?.tagName === 'INPUT'
+      ) {
+        return;
+      }
+      if (e.key === 'ArrowRight') renditionRef.current?.next();
+      if (e.key === 'ArrowLeft') renditionRef.current?.prev();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className="w-full h-full overflow-hidden select-text"
+      style={{
+        transform: `translateX(${slideOffset}px)`,
+        transition: isTransitioning ? 'transform 160ms ease-out' : 'none',
+      }}
+      data-testid="epub-canvas"
+    />
+  );
+}

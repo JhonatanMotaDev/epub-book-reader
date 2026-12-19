@@ -1,0 +1,109 @@
+.font-ui {
+  font-family: var(--font-sans);
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.text-library-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 33px;
+  line-height: 44px;
+}
+
+.text-chapter-title-mobile {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 38px;
+  line-height: 43px;
+}
+
+.text-new-note-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 36px;
+  line-height: 43px;
+}
+
+.text-section-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 23px;
+  line-height: 30px;
+}
+
+.text-notes-panel-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 25px;
+  line-height: 36px;
+}
+
+.text-sheet-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 28px;
+}
+
+.text-book-card {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 19px;
+  line-height: 23px;
+}
+
+.text-wordmark {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 32px;
+}
+
+.text-highlight-excerpt {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 25px;
+}
+
+.text-quote-linked {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 17px;
+  line-height: 25px;
+}
+
+.text-quote-source {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.text-ui-body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.text-ui-caption {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.text-ui-overline {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

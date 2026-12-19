@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* No shadows anywhere per design system */
+* {
+  box-shadow: none !important;
+}
+
+/* Focus ring */
+input:focus,
+textarea:focus {
+  outline: none;
+  border: 1.5px solid var(--primary);
+}
+
+/* Minimum touch target */
+button,
+[role='button'] {
+  cursor: pointer;
+}

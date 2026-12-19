@@ -1,0 +1,69 @@
+:root {
+  /* Colors */
+  --primary: #142D53;
+  --text: #182536;
+  --text-muted: #4C5C70;
+  --border: #DCE3ED;
+  --bg: #F8FAFD;
+  --surface: #FFFFFF;
+  --surface-alt: #F1F5FB;
+  --surface-muted: #F4F7FC;
+  --accent-soft: #DCEAFF;
+  --soft-blue: #EDF4FF;
+  --highlight: #DFECFA;
+  --cover-a: #DCE7F4;
+  --cover-b: #E6EDF7;
+  --dark: #17263C;
+
+  /* Radii */
+  --radius-cover: 4px;
+  --radius-highlight: 5px;
+  --radius-chapter: 7px;
+  --radius-brand: 8px;
+  --radius-icon-btn: 9px;
+  --radius-card: 10px;
+  --radius-font-opt: 11px;
+  --radius-search: 12px;
+  --radius-continue: 15px;
+  --radius-pill: 24px;
+  --radius-sheet-top: 26px;
+
+  /* Spacing grid (multiples of 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* Fonts */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+}
+
+/* Dark theme overrides for Reader */
+[data-theme='dark'] {
+  --bg: #09090B;
+  --surface: #18181B;
+  --surface-alt: #27272A;
+  --surface-muted: #141417;
+  --text: #FAFAFA;
+  --text-muted: #A1A1AA;
+  --border: #27272A;
+  --accent-soft: #27272A;
+  --soft-blue: #18181B;
+  --highlight: #3F3F46;
+}
+
+[data-theme='sepia'] {
+  --bg: #F6F1E7;
+  --surface: #FCF9F2;
+  --surface-alt: #EDE5D5;
+  --surface-muted: #F1EADE;
+  --text: #2C241B;
+  --text-muted: #6E6153;
+  --border: #DFD5C3;
+  --accent-soft: #E5DAC6;
+  --soft-blue: #EFE7D8;
+  --highlight: #E8DEC8;
+}
