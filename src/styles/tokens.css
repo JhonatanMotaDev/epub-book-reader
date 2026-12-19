@@ -41,18 +41,21 @@
   --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
 }
 
-/* Dark theme overrides for Reader */
+/* Dark theme overrides for Reader & Library */
 [data-theme='dark'] {
-  --bg: #09090B;
-  --surface: #18181B;
-  --surface-alt: #27272A;
-  --surface-muted: #141417;
-  --text: #FAFAFA;
-  --text-muted: #A1A1AA;
-  --border: #27272A;
-  --accent-soft: #27272A;
-  --soft-blue: #18181B;
-  --highlight: #3F3F46;
+  --primary: #7EB3FF;
+  --bg: #0B0D12;
+  --surface: #141821;
+  --surface-alt: #1E2430;
+  --surface-muted: #10131A;
+  --text: #F4F6FA;
+  --text-muted: #9CA3AF;
+  --border: #2A3140;
+  --accent-soft: #1D2D44;
+  --soft-blue: #182232;
+  --highlight: #334155;
+  --cover-a: #1E293B;
+  --cover-b: #334155;
 }
 
 [data-theme='sepia'] {

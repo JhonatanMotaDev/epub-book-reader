@@ -336,11 +336,21 @@ export function EpubCanvas({
       contentsList?.forEach((c) => {
         c.addStylesheetRules(
           {
-            '*': { color: `${THEME_STYLES[theme].color} !important` },
-            body: { background: `${THEME_STYLES[theme].bg} !important` },
+            'html, body, body *': { color: `${THEME_STYLES[theme].color} !important` },
+            'html, body': { background: `${THEME_STYLES[theme].bg} !important` },
           },
           'margin-theme'
         );
+        const doc = c.document;
+        if (doc?.head) {
+          let styleEl = doc.getElementById('margin-theme-override') as HTMLStyleElement | null;
+          if (!styleEl) {
+            styleEl = doc.createElement('style');
+            styleEl.id = 'margin-theme-override';
+            doc.head.appendChild(styleEl);
+          }
+          styleEl.textContent = `html, body, body * { color: ${THEME_STYLES[theme].color} !important; } html, body { background-color: ${THEME_STYLES[theme].bg} !important; }`;
+        }
       });
     } catch {
       // Ignore if contents not yet ready
