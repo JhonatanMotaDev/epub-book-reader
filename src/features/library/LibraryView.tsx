@@ -11,6 +11,7 @@ interface LibraryViewProps {
   onImportFile: (file: File) => Promise<void>;
   onOpenBook: (bookId: string) => void;
   onDeleteBook: (bookId: string) => Promise<void>;
+  onDeleteAnnotation: (id: string) => Promise<void>;
   isImporting: boolean;
   importError: string | null;
 }
@@ -22,6 +23,7 @@ export function LibraryView({
   onImportFile,
   onOpenBook,
   onDeleteBook,
+  onDeleteAnnotation,
   isImporting,
   importError,
 }: LibraryViewProps) {
@@ -265,19 +267,36 @@ export function LibraryView({
                     </div>
                     <div className="flex flex-col gap-2">
                       {bookAnnotations.map((ann) => (
-                        <button
+                        <div
                           key={ann.id}
-                          type="button"
-                          onClick={() => onOpenBook(ann.bookId)}
-                          className="p-4 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] text-left flex flex-col gap-2"
+                          className="p-4 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] flex flex-col gap-2"
                         >
-                          <p className="text-quote-linked text-[var(--text)] border-l-2 border-[var(--primary)] pl-3">
-                            “{ann.selectedText}”
-                          </p>
-                          {ann.content && (
-                            <p className="text-ui-body text-[var(--text)]">{ann.content}</p>
-                          )}
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => onOpenBook(ann.bookId)}
+                            className="text-left flex flex-col gap-2"
+                          >
+                            <p className="text-quote-linked text-[var(--text)] border-l-2 border-[var(--primary)] pl-3">
+                              “{ann.selectedText}”
+                            </p>
+                            {ann.content && (
+                              <p className="text-ui-body text-[var(--text)]">{ann.content}</p>
+                            )}
+                          </button>
+                          <div className="flex items-center justify-between pt-1">
+                            <span className="text-[11px] text-[var(--text-muted)]">
+                              {ann.chapterTitle ?? ann.type}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => onDeleteAnnotation(ann.id)}
+                              aria-label="Delete annotation"
+                              className="text-[12px] font-medium text-[var(--text-muted)] hover:text-red-600 px-2 py-1 rounded-[6px]"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </div>
                       ))}
                     </div>
                   </div>

@@ -143,6 +143,7 @@ export function App() {
       onImportFile={handleImportFile}
       onOpenBook={(id) => setActiveBookId(id)}
       onDeleteBook={(id) => booksRepository.deleteBook(id)}
+      onDeleteAnnotation={(id) => booksRepository.deleteAnnotation(id)}
       isImporting={isImporting}
       importError={importError}
     />
