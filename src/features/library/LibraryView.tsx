@@ -246,24 +246,41 @@ export function LibraryView({
                 No highlights or notes yet. Select text while reading to add one.
               </div>
             ) : (
-              <div className="flex flex-col gap-3">
-                {allAnnotations.map((ann) => (
-                  <button
-                    key={ann.id}
-                    type="button"
-                    onClick={() => onOpenBook(ann.bookId)}
-                    className="p-4 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] text-left flex flex-col gap-2"
-                  >
-                    <span className="text-ui-overline text-[var(--text-muted)]">
-                      {bookTitleMap[ann.bookId] ?? 'Book'}
-                    </span>
-                    <p className="text-quote-linked text-[var(--text)] border-l-2 border-[var(--primary)] pl-3">
-                      “{ann.selectedText}”
-                    </p>
-                    {ann.content && (
-                      <p className="text-ui-body text-[var(--text)]">{ann.content}</p>
-                    )}
-                  </button>
+              <div className="flex flex-col gap-6">
+                {Object.entries(
+                  allAnnotations.reduce<Record<string, Annotation[]>>((acc, ann) => {
+                    (acc[ann.bookId] ??= []).push(ann);
+                    return acc;
+                  }, {})
+                ).map(([bookId, bookAnnotations]) => (
+                  <div key={bookId} className="flex flex-col gap-2.5">
+                    <div className="flex items-center justify-between px-1">
+                      <h2 className="text-[14px] font-semibold text-[var(--text)]">
+                        {bookTitleMap[bookId] ?? 'Book'}
+                      </h2>
+                      <span className="text-[12px] text-[var(--text-muted)]">
+                        {bookAnnotations.length}{' '}
+                        {bookAnnotations.length === 1 ? 'item' : 'items'}
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      {bookAnnotations.map((ann) => (
+                        <button
+                          key={ann.id}
+                          type="button"
+                          onClick={() => onOpenBook(ann.bookId)}
+                          className="p-4 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] text-left flex flex-col gap-2"
+                        >
+                          <p className="text-quote-linked text-[var(--text)] border-l-2 border-[var(--primary)] pl-3">
+                            “{ann.selectedText}”
+                          </p>
+                          {ann.content && (
+                            <p className="text-ui-body text-[var(--text)]">{ann.content}</p>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 ))}
               </div>
             )}

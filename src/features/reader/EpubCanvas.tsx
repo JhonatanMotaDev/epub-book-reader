@@ -28,15 +28,16 @@ interface EpubCanvasProps {
 }
 
 const THEME_STYLES: Record<ThemeMode, { bg: string; color: string }> = {
+  auto: { bg: '#F8FAFD', color: '#182536' },
   light: { bg: '#F8FAFD', color: '#182536' },
   sepia: { bg: '#F6F1E7', color: '#2C241B' },
   dark: { bg: '#09090B', color: '#FAFAFA' },
 };
 
 const HIGHLIGHT_CSS_COLORS: Record<string, string> = {
-  highlight: 'rgba(223, 236, 250, 0.75)',
-  'accent-soft': 'rgba(220, 234, 255, 0.85)',
-  'soft-blue': 'rgba(237, 244, 255, 0.9)',
+  highlight: 'rgba(250, 204, 21, 0.45)',
+  'accent-soft': 'rgba(56, 189, 248, 0.42)',
+  'soft-blue': 'rgba(74, 222, 128, 0.42)',
 };
 
 export function EpubCanvas({
@@ -313,14 +314,24 @@ export function EpubCanvas({
     }
   }, [fontFamily, fontSize, theme]);
 
+  const renderedHighlightsRef = useRef<string[]>([]);
+
   // Sync annotations/highlights
   useEffect(() => {
     const rendition = renditionRef.current;
     if (!rendition) return;
 
+    renderedHighlightsRef.current.forEach((locator) => {
+      try {
+        rendition.annotations.remove(locator, 'highlight');
+      } catch {
+        // Ignore invalid CFI on current spine
+      }
+    });
+
+    const nextLocators: string[] = [];
     annotations.forEach((ann) => {
       try {
-        rendition.annotations.remove(ann.locator, 'highlight');
         rendition.annotations.highlight(
           ann.locator,
           {},
@@ -328,13 +339,15 @@ export function EpubCanvas({
           'margin-highlight',
           {
             fill: HIGHLIGHT_CSS_COLORS[ann.color] ?? HIGHLIGHT_CSS_COLORS.highlight,
-            'fill-opacity': '0.6',
+            'fill-opacity': '0.55',
           }
         );
+        nextLocators.push(ann.locator);
       } catch {
         // Ignore invalid CFI on current spine
       }
     });
+    renderedHighlightsRef.current = nextLocators;
   }, [annotations]);
 
   // Desktop keyboard navigation on outer window

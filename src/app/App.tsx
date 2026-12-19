@@ -16,12 +16,36 @@ export function App() {
     id: 'default',
     fontFamily: 'lora',
     fontSize: typeof window !== 'undefined' && window.innerWidth >= 1024 ? 20 : 18,
-    theme: 'light',
+    theme: 'auto',
   });
+  const [systemPrefersDark, setSystemPrefersDark] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)').matches
+      : false
+  );
 
   useEffect(() => {
     preferencesRepository.get().then(setPreferences).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemPrefersDark(e.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+
+  const resolvedTheme =
+    preferences.theme === 'auto'
+      ? systemPrefersDark
+        ? 'dark'
+        : 'light'
+      : preferences.theme;
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', resolvedTheme);
+  }, [resolvedTheme]);
 
   const books = useLiveQuery(() => booksRepository.getAllBooks(), [], []);
   const allProgress = useLiveQuery(() => booksRepository.getAllProgress(), [], []);
@@ -100,7 +124,7 @@ export function App() {
         book={activeBook}
         initialCfi={prog?.locator}
         initialPercentage={prog?.percentage ?? 0}
-        preferences={preferences}
+        preferences={{ ...preferences, theme: resolvedTheme }}
         annotations={activeBookAnnotations}
         onBack={() => setActiveBookId(null)}
         onSaveProgress={handleSaveProgress}

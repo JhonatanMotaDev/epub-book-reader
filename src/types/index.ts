@@ -1,5 +1,5 @@
 export type FontFamily = 'lora' | 'inter';
-export type ThemeMode = 'light' | 'sepia' | 'dark';
+export type ThemeMode = 'auto' | 'light' | 'sepia' | 'dark';
 
 export interface Book {
   id: string;

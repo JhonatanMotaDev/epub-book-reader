@@ -10,9 +10,9 @@ interface SelectionToolbarProps {
 }
 
 const COLORS: { id: HighlightColor; label: string; swatch: string }[] = [
-  { id: 'highlight', label: 'Ice Blue', swatch: '#DFECFA' },
-  { id: 'accent-soft', label: 'Soft Blue', swatch: '#DCEAFF' },
-  { id: 'soft-blue', label: 'Pale Blue', swatch: '#EDF4FF' },
+  { id: 'highlight', label: 'Amber', swatch: '#FACC15' },
+  { id: 'accent-soft', label: 'Sky Blue', swatch: '#38BDF8' },
+  { id: 'soft-blue', label: 'Mint', swatch: '#4ADE80' },
 ];
 
 export function SelectionToolbar({

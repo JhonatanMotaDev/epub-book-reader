@@ -385,6 +385,19 @@ export function ReaderView({
                       {ann.content}
                     </p>
                   )}
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-[11px] text-[var(--text-muted)]">
+                      {ann.chapterTitle ?? ann.type}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteAnnotation(ann.id)}
+                      aria-label="Delete annotation"
+                      className="text-[11px] text-[var(--text-muted)] hover:text-red-600"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))
             )}

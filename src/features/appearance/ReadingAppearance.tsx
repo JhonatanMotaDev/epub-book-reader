@@ -13,6 +13,7 @@ interface ReadingAppearanceProps {
 }
 
 const THEMES: { id: ThemeMode; label: string; bg: string; fg: string }[] = [
+  { id: 'auto', label: 'Auto', bg: 'linear-gradient(135deg, #F8FAFD 50%, #09090B 50%)', fg: '#182536' },
   { id: 'light', label: 'Light', bg: '#F8FAFD', fg: '#182536' },
   { id: 'sepia', label: 'Sepia', bg: '#F6F1E7', fg: '#2C241B' },
   { id: 'dark', label: 'Dark', bg: '#09090B', fg: '#FAFAFA' },
@@ -105,7 +106,7 @@ export function ReadingAppearance({
       {/* Theme */}
       <div className="flex flex-col gap-2">
         <span className="text-ui-overline text-[var(--text-muted)]">Theme</span>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {THEMES.map((t) => {
             const selected = theme === t.id;
             return (
@@ -113,7 +114,7 @@ export function ReadingAppearance({
                 key={t.id}
                 type="button"
                 onClick={() => onChangeTheme(t.id)}
-                style={{ backgroundColor: t.bg, color: t.fg }}
+                style={{ background: t.bg, color: t.fg }}
                 className={`h-[48px] px-3 rounded-[12px] flex items-center justify-between text-[13px] font-semibold ${
                   selected
                     ? 'border-2 border-[var(--primary)]'

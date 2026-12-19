@@ -5,7 +5,7 @@ const DEFAULT_PREFS: ReaderPreferences = {
   id: 'default',
   fontFamily: 'lora',
   fontSize: typeof window !== 'undefined' && window.innerWidth >= 1024 ? 20 : 18,
-  theme: 'light',
+  theme: 'auto',
 };
 
 export const preferencesRepository = {
