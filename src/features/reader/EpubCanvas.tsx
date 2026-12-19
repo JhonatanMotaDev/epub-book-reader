@@ -66,6 +66,8 @@ export function EpubCanvas({
   callbacksRef.current = { onRelocated, onTocLoaded, onSelected, onReady, onError };
   const fileRef = useRef(file);
   fileRef.current = file;
+  const themeRef = useRef<ThemeMode>(theme);
+  themeRef.current = theme;
 
   // Initialize EPUB.js book & rendition
   useEffect(() => {
@@ -135,6 +137,16 @@ export function EpubCanvas({
         // Hook into iframe content for swipe gestures & keyboard
         rendition.hooks.content.register((contents: Contents) => {
           const doc = contents.document;
+          if (doc?.head) {
+            let styleEl = doc.getElementById('margin-theme-override') as HTMLStyleElement | null;
+            if (!styleEl) {
+              styleEl = doc.createElement('style');
+              styleEl.id = 'margin-theme-override';
+              doc.head.appendChild(styleEl);
+            }
+            const activeTheme = themeRef.current;
+            styleEl.textContent = `html, body, body * { color: ${THEME_STYLES[activeTheme].color} !important; } html, body { background-color: ${THEME_STYLES[activeTheme].bg} !important; }`;
+          }
           let startX = 0;
           let startY = 0;
           let startTime = 0;
