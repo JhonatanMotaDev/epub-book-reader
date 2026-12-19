@@ -113,34 +113,34 @@ export function EpubCanvas({
           });
         });
 
-        const triggerNext = () => {
+        const animateTurn = (direction: 'next' | 'prev') => {
+          const width = containerRef.current?.clientWidth || window.innerWidth || 390;
+          const targetX = direction === 'next' ? -width : width;
           setIsTransitioning(true);
-          setSlideOffset(-18);
-          rendition.next().finally(() => {
-            setTimeout(() => {
-              setSlideOffset(0);
-              setIsTransitioning(false);
-            }, 140);
+          setSlideOffset(targetX);
+
+          const navPromise = direction === 'next' ? rendition.next() : rendition.prev();
+          Promise.all([
+            navPromise.catch(() => {}),
+            new Promise((resolve) => setTimeout(resolve, 220)),
+          ]).finally(() => {
+            setIsTransitioning(false);
+            setSlideOffset(0);
           });
         };
 
-        const triggerPrev = () => {
-          setIsTransitioning(true);
-          setSlideOffset(18);
-          rendition.prev().finally(() => {
-            setTimeout(() => {
-              setSlideOffset(0);
-              setIsTransitioning(false);
-            }, 140);
-          });
-        };
+        const triggerNext = () => animateTurn('next');
+        const triggerPrev = () => animateTurn('prev');
 
         // Hook into iframe content for swipe gestures & keyboard
         rendition.hooks.content.register((contents: Contents) => {
           const doc = contents.document;
           let startX = 0;
           let startY = 0;
+          let startTime = 0;
+          let currentDx = 0;
           let tracking = false;
+          let horizontalLocked = false;
 
           doc.addEventListener(
             'touchstart',
@@ -148,34 +148,71 @@ export function EpubCanvas({
               if (e.touches.length !== 1) return;
               startX = e.touches[0].clientX;
               startY = e.touches[0].clientY;
+              startTime = performance.now();
+              currentDx = 0;
               tracking = true;
+              horizontalLocked = false;
+              setIsTransitioning(false);
             },
             { passive: true }
           );
 
           doc.addEventListener(
-            'touchend',
+            'touchmove',
             (e: TouchEvent) => {
-              if (!tracking || e.changedTouches.length !== 1) return;
-              tracking = false;
-
-              // Do not turn page if user is selecting text
+              if (!tracking || e.touches.length !== 1) return;
               const sel = doc.getSelection();
-              if (sel && sel.toString().trim().length > 0) return;
+              if (sel && sel.toString().trim().length > 0) {
+                tracking = false;
+                setSlideOffset(0);
+                return;
+              }
 
-              const dx = e.changedTouches[0].clientX - startX;
-              const dy = e.changedTouches[0].clientY - startY;
+              const dx = e.touches[0].clientX - startX;
+              const dy = e.touches[0].clientY - startY;
 
-              if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 36) {
-                if (dx < 0) {
-                  triggerNext();
+              if (!horizontalLocked) {
+                if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+                  horizontalLocked = true;
+                } else if (Math.abs(dy) > 12) {
+                  tracking = false;
+                  return;
                 } else {
-                  triggerPrev();
+                  return;
                 }
               }
+
+              currentDx = dx;
+              setSlideOffset(dx);
             },
             { passive: true }
           );
+
+          const finishTouch = () => {
+            if (!tracking) return;
+            tracking = false;
+
+            if (!horizontalLocked) {
+              setSlideOffset(0);
+              return;
+            }
+
+            const width = containerRef.current?.clientWidth || window.innerWidth || 390;
+            const elapsed = Math.max(1, performance.now() - startTime);
+            const velocity = Math.abs(currentDx) / elapsed; // px/ms
+            const shouldTurn = Math.abs(currentDx) > width * 0.22 || velocity > 0.45;
+
+            if (shouldTurn) {
+              animateTurn(currentDx < 0 ? 'next' : 'prev');
+            } else {
+              setIsTransitioning(true);
+              setSlideOffset(0);
+              setTimeout(() => setIsTransitioning(false), 200);
+            }
+          };
+
+          doc.addEventListener('touchend', finishTouch, { passive: true });
+          doc.addEventListener('touchcancel', finishTouch, { passive: true });
 
           doc.addEventListener('keydown', (e: KeyboardEvent) => {
             if (e.key === 'ArrowRight') triggerNext();
@@ -366,13 +403,25 @@ export function EpubCanvas({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const width = containerRef.current?.clientWidth || 390;
+  const progress = Math.max(-1, Math.min(1, slideOffset / width));
+  const tiltDeg = progress * -8;
+  const hasShadow = Math.abs(slideOffset) > 2;
+
   return (
     <div
       ref={containerRef}
       className="w-full h-full overflow-hidden select-text"
       style={{
-        transform: `translateX(${slideOffset}px)`,
-        transition: isTransitioning ? 'transform 160ms ease-out' : 'none',
+        transform: `perspective(1200px) translate3d(${slideOffset}px, 0, 0) rotateY(${tiltDeg}deg)`,
+        transformOrigin: slideOffset <= 0 ? 'left center' : 'right center',
+        transition: isTransitioning
+          ? 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease-out'
+          : 'none',
+        boxShadow: hasShadow
+          ? `${slideOffset < 0 ? '12px' : '-12px'} 0 28px -8px rgba(0, 0, 0, 0.18)`
+          : 'none',
+        willChange: 'transform',
       }}
       data-testid="epub-canvas"
     />
