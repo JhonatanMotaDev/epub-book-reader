@@ -22,8 +22,16 @@ export function SelectionToolbar({
   onCopy,
 }: SelectionToolbarProps) {
   const vw = typeof window !== 'undefined' ? window.innerWidth : 390;
-  const top = Math.max(76, selection.rect.top - 56);
-  const left = Math.min(Math.max(12, selection.rect.left), vw - 270);
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 844;
+  const isMobile = vw < 768;
+  const selectionBottom = selection.rect.top + selection.rect.height;
+  // On mobile, place below the selection (or above bottom bar) so it never collides with the native OS Copy/Select All menu above the text
+  const top = isMobile
+    ? Math.min(vh - 124, Math.max(76, selectionBottom + 14))
+    : Math.max(76, selection.rect.top - 56);
+  const left = isMobile
+    ? Math.max(12, Math.round((vw - 260) / 2))
+    : Math.min(Math.max(12, selection.rect.left), vw - 270);
 
   return (
     <div

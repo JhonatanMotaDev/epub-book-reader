@@ -35,9 +35,9 @@ const THEME_STYLES: Record<ThemeMode, { bg: string; color: string }> = {
 };
 
 const HIGHLIGHT_CSS_COLORS: Record<string, string> = {
-  highlight: 'rgba(250, 204, 21, 0.45)',
-  'accent-soft': 'rgba(56, 189, 248, 0.42)',
-  'soft-blue': 'rgba(74, 222, 128, 0.42)',
+  highlight: 'rgba(250, 204, 21, 0.32)',
+  'accent-soft': 'rgba(56, 189, 248, 0.30)',
+  'soft-blue': 'rgba(74, 222, 128, 0.30)',
 };
 
 export function EpubCanvas({
@@ -376,7 +376,9 @@ export function EpubCanvas({
           'margin-highlight',
           {
             fill: HIGHLIGHT_CSS_COLORS[ann.color] ?? HIGHLIGHT_CSS_COLORS.highlight,
-            'fill-opacity': '0.55',
+            'fill-opacity': '0.32',
+            'mix-blend-mode': 'multiply',
+            'pointer-events': 'none',
           }
         );
         nextLocators.push(ann.locator);
