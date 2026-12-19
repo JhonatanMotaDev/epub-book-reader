@@ -296,10 +296,13 @@ export function EpubCanvas({
     try {
       const contentsList = rendition.getContents() as unknown as Contents[];
       contentsList?.forEach((c) => {
-        c.addStylesheetRules({
-          '*': { color: `${THEME_STYLES[theme].color} !important` },
-          body: { background: `${THEME_STYLES[theme].bg} !important` },
-        });
+        c.addStylesheetRules(
+          {
+            '*': { color: `${THEME_STYLES[theme].color} !important` },
+            body: { background: `${THEME_STYLES[theme].bg} !important` },
+          },
+          'margin-theme'
+        );
       });
     } catch {
       // Ignore if contents not yet ready
